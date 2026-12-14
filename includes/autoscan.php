@@ -71,6 +71,15 @@ function ftsn_scan_fetch( $url ) {
 }
 
 /**
+ * De homepage zoals bezoekers hem krijgen (mét paginacache en optimalisaties
+ * van WP Rocket / AccelerateWP), om te zien wat die echt doen.
+ */
+function ftsn_scan_fetch_cached_home() {
+	$res = wp_remote_get( home_url( '/' ), array( 'timeout' => 20, 'sslverify' => false, 'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' ) );
+	return is_wp_error( $res ) ? '' : (string) wp_remote_retrieve_body( $res );
+}
+
+/**
  * Een URL van de eigen site naar een pad op schijf. False als dat niet kan.
  */
 function ftsn_scan_url_to_path( $url ) {
@@ -258,9 +267,14 @@ function ftsn_scan_uses_blocks() {
 /**
  * Staat "Delay JavaScript" van WP Rocket / AccelerateWP aan?
  */
-function ftsn_scan_rocket_delay() {
+function ftsn_scan_rocket_delay( $html = '' ) {
 	$o = get_option( 'wp_rocket_settings' );
-	return is_array( $o ) && ! empty( $o['delay_js'] );
+	if ( ! is_array( $o ) || empty( $o['delay_js'] ) ) {
+		return false;
+	}
+	// Alleen als het ook echt gebeurt: AccelerateWP heeft de optie soms aan
+	// zonder dat er scripts worden uitgesteld (debranderij.nl).
+	return (bool) preg_match( '#rocketlazyloadscript|data-rocket-src|rocket-delay-js#i', $html );
 }
 
 /**
@@ -326,7 +340,7 @@ function ftsn_autoscan() {
 	}
 
 	// 2. Scripts van derden.
-	if ( ftsn_scan_rocket_delay() ) {
+	if ( ftsn_scan_rocket_delay( ftsn_scan_fetch_cached_home() ) ) {
 		$s['delay'] = 0;
 		$lines[]    = array( 'info', '"Delay JavaScript" van WP Rocket / AccelerateWP staat aan; die doet het uitstellen. Scripts uitstellen in deze plugin blijft daarom uit.' );
 	} else {
