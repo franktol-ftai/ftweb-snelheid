@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.2
+- **Contrast automatisch**: de meting op de instellingenpagina zoekt tekst onder 4,5:1 (groot: 3:1) en maakt die kleur net genoeg donkerder of lichter; bij witte/zwarte tekst de achtergrond. Divi-modules alleen op de homepage, theme builder header/footer en Oxygen-id's sitebreed. Meet nu op elke site, niet alleen Divi.
+- **Alt-teksten bleven weg** bij WP Rocket / AccelerateWP lazy load: alt staat nu achteraan in de tag.
+- **Sliderpijlen** krijgen altijd een label (Divi verbergt de tekst met CSS).
+- **Tikdoelen**: sliderbolletjes van Divi krijgen een onzichtbaar tikvlak van 25 px.
+- **Kopvolgorde**: koppen in cookiebalken (CookieYes, Complianz e.d.) worden een vetgedrukte regel.
+
 ## 1.4.1
 - Rapport waarschuwt als WP Rocket / AccelerateWP de hero-achtergrond lazy laadt, met "Delay JavaScript" ook cookiebanner en Divi uitstelt, of "Remove Unused CSS" gebruikt. Op debranderij.nl zakte de score daardoor van 85 naar 69.
 - Divi-meting liep in 1.4.0 vast: een commentaar had de regel met de time-out uitgeschakeld (ReferenceError). Hersteld.

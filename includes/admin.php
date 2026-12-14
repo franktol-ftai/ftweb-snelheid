@@ -128,7 +128,7 @@ function ftsn_admin_page() {
 
 		<div style="background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;padding:12px 16px;margin:16px 0;max-width:1100px">
 			<h2 style="margin:0 0 6px">Automatisch instellen</h2>
-			<p style="margin:0 0 10px">De plugin bekijkt de homepage en stelt zelf in wat hieronder per site verschilt: de hero (LCP), scripts van derden, icoon-CSS, dashicons en blok-CSS. Daarna kun je alles nog met de hand aanpassen.</p>
+			<p style="margin:0 0 10px">De plugin bekijkt de homepage en stelt zelf in wat hieronder per site verschilt: de hero (LCP), scripts van derden, icoon-CSS, dashicons, blok-CSS, WebP en alt-teksten. Daarna meet hij in je browser de Divi-header en het contrast. Daarna kun je alles nog met de hand aanpassen.</p>
 			<?php if ( ! empty( $scan['error'] ) ) : ?>
 				<p style="color:#b32d2e"><strong>Scan mislukt:</strong> <?php echo esc_html( $scan['error'] ); ?></p>
 			<?php elseif ( ! empty( $scan['lines'] ) ) : ?>
@@ -142,7 +142,7 @@ function ftsn_admin_page() {
 				?>
 				</ul>
 			<?php endif; ?>
-			<?php if ( ftsn_divi_needs_measure() ) { ftsn_divi_measure_script(); } ?>
+			<?php if ( ftsn_needs_measure() ) { ftsn_measure_script(); } ?>
 			<p style="margin:0">
 				<a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ftsn_autoscan' ), 'ftsn_autoscan' ) ); ?>"><?php echo empty( $scan['time'] ) ? 'Automatisch instellen' : 'Opnieuw automatisch instellen'; ?></a>
 				<?php if ( ! empty( $scan['time'] ) ) : ?>
@@ -204,9 +204,12 @@ function ftsn_admin_page() {
 						<p class="description" style="margin-left:24px">Deel van de bestandsnaam of een class. Kijk in PageSpeed bij <em>Largest Contentful Paint element</em> welke afbeelding het is. Is de LCP een sectie met achtergrondafbeelding of een tekst, vul dan <code>geen</code> in en zet die achtergrond bij Preload &gt; Alleen op de homepage.</p>
 						<?php $checkbox( 'webp', 'WebP-versies gebruiken', 'Als er naast een jpg/png een .webp staat (wordt gemaakt bij Automatisch instellen), krijgen bezoekers die. Geldt voor afbeeldingen en achtergronden in de pagina.' ); ?>
 						<?php $checkbox( 'alt_fill', 'Ontbrekende alt-teksten aanvullen', 'Uit de mediabibliotheek (alt, anders titel, anders bestandsnaam). Een bewust lege alt van een decoratieve afbeelding blijft staan.' ); ?>
-						<?php if ( trim( (string) $s['auto_css'] ) !== '' ) : ?>
-							<p class="description" style="margin:6px 0 10px 0">Gemeten Divi-headerfix (alleen homepage): <code><?php echo esc_html( $s['auto_css'] ); ?></code></p>
-						<?php endif; ?>
+						<?php $checkbox( 'divi_fixes', 'Divi: grotere tikvlakken voor sliderbolletjes', 'Zelfde bolletjes, met een onzichtbaar tikvlak van 25 px (Lighthouse: tikdoelen). Alleen op Divi-sites.' ); ?>
+						<?php foreach ( array( 'auto_css' => 'Gemeten Divi-headerfix (homepage)', 'auto_contrast' => 'Contrastcorrecties (homepage)', 'auto_global' => 'Contrastcorrecties (hele site)' ) as $k => $label ) : ?>
+							<?php if ( trim( (string) $s[ $k ] ) !== '' ) : ?>
+								<p class="description" style="margin:6px 0 10px 0"><?php echo esc_html( $label ); ?>: <code style="word-break:break-all"><?php echo esc_html( $s[ $k ] ); ?></code></p>
+							<?php endif; ?>
+						<?php endforeach; ?>
 						<?php $checkbox( 'img_dims', 'Ontbrekende width/height aanvullen', 'Voor afbeeldingen zonder afmetingen (bijv. logo\'s in Max Mega Menu), tegen verspringen (CLS). Meet het bestand op de server. Standaard uit: loop na aanzetten de site na op vervormde afbeeldingen.' ); ?>
 					</td>
 				</tr>

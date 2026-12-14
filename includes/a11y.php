@@ -39,6 +39,16 @@ function ftsn_a11y_process( $html ) {
 		}
 	}
 
+	// Koppen in cookiebalken (h5/h4 midden in de pagina) verstoren de kopvolgorde.
+	// Zelfde class, maar een gewone vetgedrukte regel.
+	if ( ftsn_opt( 'aria_labels' ) ) {
+		$html = preg_replace(
+			'#<h([1-6])(\s[^>]*class=(["\'])[^"\']*(cli_messagebar_head|cky-title|cmplz-title|cn-title|cookie-notice-title)[^"\']*\3[^>]*)>(.*?)</h\1>#is',
+			'<p$2 style="font-weight:700">$5</p>',
+			$html
+		);
+	}
+
 	return $html;
 }
 
@@ -54,8 +64,9 @@ add_action( 'wp_footer', function () {
 <script data-ftweb-nodelay id="ftsn-a11y">
 (function(){function run(){
 var L=[["a[href^='tel:']","Bellen"],["a[href^='mailto:']","E-mailen"],["a[href*='wa.me'],a[href*='whatsapp.com']","WhatsApp"],["a[href*='facebook.com']","Facebook"],["a[href*='instagram.com']","Instagram"],["a[href*='linkedin.com']","LinkedIn"],["a[href*='youtube.com']","YouTube"],["a[href='#'],button[class*='menu'],button[class*='toggle'],button[class*='hamburger']","Menu"]];
-L.unshift(["a[class*='arrow-prev'],a[class*='prev']:not([rel])","Vorige"],["a[class*='arrow-next'],a[class*='next']:not([rel])","Volgende"]);
+L.unshift(["a[class*='arrow-prev'],a[class*='prev']:not([rel])","Vorige",1],["a[class*='arrow-next'],a[class*='next']:not([rel])","Volgende",1]);
 L.forEach(function(r){document.querySelectorAll(r[0]).forEach(function(a){
+if(r[2]&&!a.getAttribute("aria-label")){a.setAttribute("aria-label",r[1]);return;} // Divi verbergt de tekst "Vorige" met CSS: geen naam voor schermlezers.
 if(a.textContent.trim()||a.getAttribute("aria-label")||a.getAttribute("title")||a.querySelector("img[alt]:not([alt=''])"))return;
 if(r[1]==="Menu"&&!a.querySelector("svg,i,span"))return;
 if(a.hasAttribute("aria-label"))return;

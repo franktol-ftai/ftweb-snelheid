@@ -65,9 +65,11 @@ function ftsn_alt_process( $html ) {
 			if ( $alt === '' ) {
 				return $full;
 			}
+			// Achteraan in de tag: WP Rocket / AccelerateWP lazy load gooit een alt
+			// direct na <img weg bij het herschrijven (in de noscript-kopie bleef hij staan).
 			$new = $has_alt
 				? preg_replace( '#\salt=(["\'])(.*?)\1#is', ' alt="' . esc_attr( $alt ) . '"', $img, 1 )
-				: preg_replace( '#<img\b#i', '<img alt="' . esc_attr( $alt ) . '"', $img, 1 );
+				: preg_replace( '#\s*/?>$#', ' alt="' . esc_attr( $alt ) . '"$0', $img, 1 );
 			return ( $in_link ? $m[1] : '' ) . $new;
 		},
 		$body

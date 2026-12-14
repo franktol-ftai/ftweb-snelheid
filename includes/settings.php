@@ -32,6 +32,9 @@ function ftsn_defaults() {
 		'alt_fill'        => 1,
 		'webp'            => 1,
 		'auto_css'        => '',
+		'auto_contrast'   => '',
+		'auto_global'     => '',
+		'divi_fixes'      => 1,
 		'meta_desc'       => 1,
 		'meta_desc_home'  => '',
 		'jquery_wait'     => 0,
@@ -97,12 +100,14 @@ function ftsn_sanitize( $in ) {
 	}
 	$out['delay_timeout'] = min( 30, $out['delay_timeout'] );
 	$out['extra_css']     = isset( $in['extra_css'] ) ? wp_strip_all_tags( wp_unslash( $in['extra_css'] ) ) : '';
-	// auto_css wordt alleen door de Divi-meting gezet, niet via het formulier.
-	if ( ! isset( $in['auto_css'] ) ) {
-		$prev            = get_option( 'ftsn_settings', array() );
-		$out['auto_css'] = is_array( $prev ) && isset( $prev['auto_css'] ) ? $prev['auto_css'] : '';
-	} else {
-		$out['auto_css'] = wp_strip_all_tags( wp_unslash( $in['auto_css'] ) );
+	// auto_* wordt alleen door de meting gezet, niet via het formulier: bewaren.
+	$prev = get_option( 'ftsn_settings', array() );
+	foreach ( array( 'auto_css', 'auto_contrast', 'auto_global' ) as $k ) {
+		if ( isset( $in[ $k ] ) ) {
+			$out[ $k ] = wp_strip_all_tags( wp_unslash( $in[ $k ] ) );
+		} else {
+			$out[ $k ] = is_array( $prev ) && isset( $prev[ $k ] ) ? $prev[ $k ] : '';
+		}
 	}
 	if ( trim( $out['fonts_subsets'] ) === '' ) {
 		$out['fonts_subsets'] = $d['fonts_subsets'];
