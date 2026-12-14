@@ -106,6 +106,8 @@ function ftsn_admin_page() {
 		);
 	};
 	$textarea = function ( $key, $rows, $placeholder ) use ( $s ) {
+		// "bijv." ervoor, zodat een voorbeeld niet voor een ingevulde waarde wordt aangezien.
+		$placeholder = $placeholder !== '' ? 'bijv. ' . $placeholder : '';
 		printf(
 			'<textarea name="ftsn_settings[%1$s]" rows="%2$d" class="large-text code" placeholder="%3$s">%4$s</textarea>',
 			esc_attr( $key ),

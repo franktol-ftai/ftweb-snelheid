@@ -1,5 +1,8 @@
 # Changelog
 
+## Volgende versie
+- Voorbeelden in de tekstvakken beginnen met "bijv.", zodat ze niet voor ingevulde waarden worden aangezien.
+
 ## 1.2.2
 - Haalt `fetchpriority="high"` weg van alle afbeeldingen behalve de gekozen LCP-afbeelding. WordPress zet dat zelf op de eerste grote afbeelding, ook als die in een galerij onder de vouw staat (debranderij.nl: dia van 918 KB).
 - Bij Herkennen aan = `geen` krijgt geen enkele afbeelding nog voorrang.
