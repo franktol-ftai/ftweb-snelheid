@@ -1,0 +1,35 @@
+name: Release-zip bouwen
+
+# Bij elke gepubliceerde release: plugin inpakken als ftweb-snelheid.zip
+# en aan de release hangen. Alle sites halen hun update daaruit.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versie controleren
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          case "$TAG" in v[0-9]*) ;; *) echo "Tag moet beginnen met een kleine v, bijvoorbeeld v1.2.3 (nu: $TAG)"; exit 1;; esac
+          VERSION="${TAG#v}"
+          grep -q "Version:           $VERSION" ftweb-snelheid.php || { echo "Plugin-header heeft niet versie $VERSION"; exit 1; }
+          grep -q "define( 'FTSN_VERSION', '$VERSION' );" ftweb-snelheid.php || { echo "FTSN_VERSION is niet $VERSION"; exit 1; }
+
+      - name: Zip bouwen
+        run: |
+          mkdir -p build/ftweb-snelheid
+          tar --exclude=.git --exclude=.github --exclude=build --exclude=CLAUDE.md --exclude=README.md -cf - . | tar -xf - -C build/ftweb-snelheid
+          cd build && zip -qr ftweb-snelheid.zip ftweb-snelheid
+
+      - name: Zip aan release hangen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" build/ftweb-snelheid.zip --clobber

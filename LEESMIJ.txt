@@ -1,0 +1,102 @@
+FTWeb Snelheid 1.2.0
+====================
+
+Eén plugin voor alle FTWeb-sites (Oxygen, Divi 4/5, Breakdance, Elementor,
+Gutenberg). Vervangt alle versies van "FT Webdiensten - Local Fonts"
+(Molenbouwers, Een Gezond Gebit, De Ganzerik) en de algemene delen van
+ftweb-pagespeed-egg, ftweb-a11y-fixes en ftweb-site-fixes.
+Alles staat onder Instellingen > FTWeb Snelheid en is per site aan of uit
+te zetten. Code aanpassen per site is niet nodig.
+
+Wat het doet
+------------
+Standaard aan (veilig op elke site):
+- Google Fonts lokaal: haalt de fonts die de pagina gebruikt één keer op
+  naar /wp-content/uploads/ftweb-local-fonts/, verwijdert preconnects en
+  preloads naar Google en zet font-display op swap.
+- Emoji-script, oEmbed-links, wp-embed.js en overbodige head-regels weg.
+- Dashicons alleen voor ingelogde gebruikers.
+- LCP-afbeelding: de eerste grote afbeelding (of de afbeelding die je
+  opgeeft) krijgt fetchpriority="high" en wordt niet lazy geladen.
+- Inzoomen op mobiel toestaan (Divi blokkeert dat).
+- Main-landmark op de content-wrapper als de pagina geen <main> heeft.
+- Aria-labels voor links met alleen een icoon (telefoon, e-mail, social).
+- Meta-description als vangnet (alleen zonder SEO-plugin en als er nog
+  geen is).
+
+Standaard uit (eerst testen):
+- jQuery Migrate uit.
+- Gutenberg-blok-CSS en global styles uit (alleen zonder blokken).
+- Scripts van derden (analytics, pixels, reviews) pas laden bij de eerste
+  scroll, klik of toets.
+- jQuery-wachtlus voor inline scripts (bij "jQuery is not defined").
+- Ontbrekende width/height van afbeeldingen aanvullen.
+
+Per site in te vullen:
+- Herkenning van de LCP-afbeelding (deel van bestandsnaam of class).
+- Preloads (bijv. het lettertype boven de vouw) en preconnects.
+- Lijst met scripts die je wilt uitstellen.
+- Hero-preload alleen op de homepage (voor een CSS-achtergrond).
+- Stylesheets weghalen of niet-blokkerend laden (op handle).
+- Omschrijving van de homepage.
+- Extra CSS voor contrastcorrecties.
+
+Installatie per site
+--------------------
+1. Oude plugin "FT Webdiensten - Local Fonts" deactiveren en verwijderen
+   (als die er staat).
+2. Plugins > Nieuwe plugin > Plugin uploaden > ftweb-snelheid.zip > Activeren.
+3. SiteGround Speed Optimizer > Frontend: Web Fonts optimalisatie UIT, en bij
+   "Vooraf laden van lettertypen" de gstatic-regels weghalen.
+4. Instellingen > FTWeb Snelheid nalopen en opslaan.
+5. Homepage één keer openen, Cloudflare purgen.
+6. DevTools > Network, filter "fonts.g": moet leeg zijn.
+7. PageSpeed Insights mobiel, drie keer meten.
+
+Lazy load van Speed Optimizer
+-----------------------------
+De plugin zet op de LCP-afbeelding de classes skip-lazy en no-lazyload en
+data-no-lazy="1"; de meeste lazy-load-plugins slaan die over. Wordt de
+hero toch lazy geladen, voeg dan in Speed Optimizer bij de uitzonderingen
+voor lazy load de class skip-lazy toe.
+
+Updates via GitHub
+------------------
+Net als FTWeb Site Status: de plugin kijkt naar de releases van
+github.com/franktol-ftai/ftweb-snelheid. Nieuwe versie uitbrengen:
+1. Versie ophogen in ftweb-snelheid.php (kopregel Version én FTSN_VERSION).
+2. Op GitHub een release maken met tag v1.2.1 (kleine v, zelfde nummer).
+3. De workflow bouwt ftweb-snelheid.zip en hangt die aan de release.
+4. Alle sites zien de update in Plugins (met automatische updates aan:
+   vanzelf geïnstalleerd).
+
+Over 1.0/1.1 heen installeren
+-----------------------------
+1.2.0 gebruikt het voorvoegsel FTSN_ (botste met FTWeb Site Status).
+De instellingen van 1.0/1.1 worden bij de eerste keer laden overgenomen.
+
+Overstappen per site
+--------------------
+Een Gezond Gebit
+  - FT Webdiensten - Local Fonts (EGG): uitzetten, fonts gaan automatisch.
+  - ftweb-pagespeed-egg: uitzetten en overnemen in de instellingen:
+    Preload homepage: /wp-content/uploads/2026/11/Mondhygiene-praktijk-voorkant-home-desktop.webp
+    Weghalen: megamenu-genericons
+    Niet-blokkerend: megamenu-fontawesome6, dp-divi-filtergrid-bundle-style,
+      ftweb-google-reviews, dashicons (en Dashicons-optie UIT, het menu
+      gebruikt een dashicon)
+    Ontbrekende width/height: AAN (logo's in Max Mega Menu)
+    Extra CSS: de contrastregels uit ftweb-pagespeed-egg.php (blok 2).
+
+ftweb.nl
+  - ftweb-a11y-fixes: mag blijven. Het zijn kleuren en koppenvolgorde
+    specifiek voor ftweb.nl. Main-landmark en aria-labels doen beide; dat
+    botst niet (er wordt gecontroleerd of het er al staat).
+
+De Ganzerik
+  - FT Webdiensten - Local Fonts (Ganzerik): uitzetten, fonts gaan automatisch.
+    Controleer daarna in de netwerktab of Inter en Sora lokaal laden.
+  - ftweb-site-fixes: laten staan. De mobiele hero, de kapotte Inter uit het
+    Oxygen-thema en de kleuren zijn specifiek voor deze site. Meta-description,
+    main-landmark en jQuery-wachtlus botsen niet: beide plugins kijken of het
+    er al is.
