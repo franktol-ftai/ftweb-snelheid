@@ -60,7 +60,8 @@ if(a.textContent.trim()||a.getAttribute("aria-label")||a.getAttribute("title")||
 if(r[1]==="Menu"&&!a.querySelector("svg,i,span"))return;
 if(a.hasAttribute("aria-label"))return;
 a.setAttribute("aria-label",r[1]);});});}
-if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",run);}else{run();}})();
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",run);}else{run();}
+window.addEventListener("load",function(){run();setTimeout(run,1500);});})();
 </script>
 	<?php
 }, 99 );

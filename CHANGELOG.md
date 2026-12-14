@@ -2,6 +2,7 @@
 
 ## 1.3.1
 - Automatisch instellen: "Delay JavaScript" van WP Rocket / AccelerateWP telt alleen als die ook echt scripts uitstelt in de pagina. Op debranderij.nl stond de optie aan zonder effect, waardoor reCAPTCHA niet werd uitgesteld.
+- Aria-labels worden ook na het laden van de pagina gezet: sliderpijlen van Divi ontstaan pas via JavaScript en kregen daardoor geen label.
 
 ## 1.3.0
 - **Automatisch instellen**: de plugin bekijkt de homepage en stelt zelf in: hero/LCP (afbeelding of CSS-achtergrond, met homepage-preload), scripts van derden om uit te stellen, icoon-CSS niet-blokkerend, ongebruikte genericons weg, dashicons, Gutenberg-blok-CSS. Draait vanzelf de eerste keer dat de instellingen geopend worden; daarna via de knop. Rapport bovenaan de instellingenpagina.
