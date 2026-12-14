@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+- Haalt `fetchpriority="high"` weg van alle afbeeldingen behalve de gekozen LCP-afbeelding. WordPress zet dat zelf op de eerste grote afbeelding, ook als die in een galerij onder de vouw staat (debranderij.nl: dia van 918 KB).
+- Bij Herkennen aan = `geen` krijgt geen enkele afbeelding nog voorrang.
+
 ## 1.2.1
 - LCP automatisch: slaat afbeeldingen in galerijen, carrousels en lightboxen over en zoekt alleen in het eerste deel van de pagina (op debranderij.nl kreeg een galerijdia onder de vouw voorrang).
 - LCP "Herkennen aan" = `geen` zet het automatisch kiezen uit (voor een hero als CSS-achtergrond).

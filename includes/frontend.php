@@ -172,8 +172,9 @@ function ftsn_lcp_process( $html ) {
 	$body = substr( $html, $body_pos );
 
 	$needles = array_filter( array_map( 'trim', explode( ',', (string) ftsn_opt( 'lcp_match' ) ) ) );
-	if ( $needles && in_array( strtolower( $needles[0] ), array( 'geen', 'none', '-' ), true ) ) {
-		return $html; // Bewust uit: de LCP is bijv. een CSS-achtergrond (gebruik dan de homepage-preload).
+	$no_auto = $needles && in_array( strtolower( $needles[0] ), array( 'geen', 'none', '-' ), true );
+	if ( $no_auto ) {
+		$needles = array(); // Bewust geen afbeelding: de LCP is bijv. een CSS-achtergrond (gebruik dan de homepage-preload).
 	}
 
 	if ( ! preg_match_all( '#<img\b[^>]*>#i', $body, $all, PREG_OFFSET_CAPTURE ) ) {
@@ -181,7 +182,7 @@ function ftsn_lcp_process( $html ) {
 	}
 
 	$target = null;
-	foreach ( $all[0] as $img ) {
+	foreach ( ( $no_auto ? array() : $all[0] ) as $img ) {
 		$tag = $img[0];
 		if ( $needles ) {
 			foreach ( $needles as $n ) {
@@ -212,9 +213,28 @@ function ftsn_lcp_process( $html ) {
 		$target = $img;
 		break;
 	}
+	// WordPress zelf (sinds 6.3) en sommige builders zetten fetchpriority="high"
+	// op de eerste grote afbeelding, ook als die in een galerij onder de vouw
+	// staat. Er mag er maar één voorrang hebben: alle andere halen we weg.
+	$body = preg_replace_callback(
+		'#<img\b[^>]*\sfetchpriority=(["\']?)high\1[^>]*>#i',
+		function ( $m ) use ( $target ) {
+			if ( $target && $m[0] === $target[0] ) {
+				return $m[0];
+			}
+			return preg_replace( '#\sfetchpriority=(["\']?)high\1#i', '', $m[0] );
+		},
+		$body
+	);
 	if ( ! $target ) {
-		return $html;
+		return $head . $body;
 	}
+	// Offset opnieuw bepalen: de body kan hierboven korter zijn geworden.
+	$pos = strpos( $body, $target[0] );
+	if ( $pos === false ) {
+		return $head . $body;
+	}
+	$target[1] = $pos;
 
 	$old = $target[0];
 	$new = $old;
