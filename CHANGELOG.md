@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+- LCP automatisch: slaat afbeeldingen in galerijen, carrousels en lightboxen over en zoekt alleen in het eerste deel van de pagina (op debranderij.nl kreeg een galerijdia onder de vouw voorrang).
+- LCP "Herkennen aan" = `geen` zet het automatisch kiezen uit (voor een hero als CSS-achtergrond).
+- Aria-labels "Vorige"/"Volgende" voor lege pijlknoppen van sliders (Divi et-pb-arrow-prev/next).
+
 ## 1.2.0
 - Voorvoegsel FTWS_ -> FTSN_ (botste met FTWeb Site Status). Instellingen van 1.0/1.1 worden overgenomen.
 - Updates via GitHub-releases met plugin-update-checker (zelfde opzet als Site Status).

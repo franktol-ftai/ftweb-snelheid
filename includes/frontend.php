@@ -172,6 +172,9 @@ function ftsn_lcp_process( $html ) {
 	$body = substr( $html, $body_pos );
 
 	$needles = array_filter( array_map( 'trim', explode( ',', (string) ftsn_opt( 'lcp_match' ) ) ) );
+	if ( $needles && in_array( strtolower( $needles[0] ), array( 'geen', 'none', '-' ), true ) ) {
+		return $html; // Bewust uit: de LCP is bijv. een CSS-achtergrond (gebruik dan de homepage-preload).
+	}
 
 	if ( ! preg_match_all( '#<img\b[^>]*>#i', $body, $all, PREG_OFFSET_CAPTURE ) ) {
 		return $html;
@@ -192,6 +195,16 @@ function ftsn_lcp_process( $html ) {
 		// Automatisch: logo's, iconen en kleine plaatjes overslaan.
 		if ( preg_match( '#(logo|icon|avatar|emoji|gravatar|\.svg)#i', $tag ) ) {
 			continue;
+		}
+		// Afbeeldingen in galerijen, carrousels en lightboxen staan zelden boven
+		// de vouw; voorrang geven kost dan juist bandbreedte voor de echte LCP.
+		$before = substr( $body, max( 0, $img[1] - 600 ), min( 600, $img[1] ) );
+		if ( preg_match( '#(gallery|galerij|carousel|swiper|slick|owl-|lightbox|portfolio)#i', $before ) ) {
+			continue;
+		}
+		// Alleen in het eerste deel van de pagina zoeken.
+		if ( $img[1] > strlen( $body ) * 0.35 ) {
+			break;
 		}
 		if ( preg_match( '#\bwidth=["\']?(\d+)#i', $tag, $w ) && (int) $w[1] > 0 && (int) $w[1] < 300 ) {
 			continue;

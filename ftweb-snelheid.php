@@ -3,7 +3,7 @@
  * Plugin Name:       FTWeb Snelheid
  * Plugin URI:        https://ftweb.nl
  * Description:       Algemene PageSpeed-plugin voor alle FTWeb-sites: Google Fonts lokaal, WordPress-extra's uit, LCP-afbeelding voorrang, preloads, CSS niet-blokkerend, scripts van derden uitstellen en toegankelijkheidsfixes. Alles per site aan of uit te zetten onder Instellingen > FTWeb Snelheid.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Author:            FT Webdiensten
  * Author URI:        https://ftweb.nl
  * License:           GPL-2.0-or-later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FTSN_VERSION', '1.2.0' );
+define( 'FTSN_VERSION', '1.2.1' );
 define( 'FTSN_FILE', __FILE__ );
 define( 'FTSN_DIR', plugin_dir_path( __FILE__ ) );
 

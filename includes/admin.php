@@ -164,7 +164,7 @@ function ftsn_admin_page() {
 					<td>
 						<?php $checkbox( 'lcp', 'Belangrijkste afbeelding voorrang geven', 'Haalt lazy load weg en zet fetchpriority="high". Zonder invulling hieronder: de eerste grote afbeelding op de pagina (logo\'s en iconen worden overgeslagen).' ); ?>
 						<p style="margin-left:24px">Herkennen aan (optioneel, komma-gescheiden): <input type="text" name="ftsn_settings[lcp_match]" value="<?php echo esc_attr( $s['lcp_match'] ); ?>" class="regular-text" placeholder="hero, header-foto.webp"></p>
-						<p class="description" style="margin-left:24px">Deel van de bestandsnaam of een class. Kijk in PageSpeed bij <em>Largest Contentful Paint element</em> welke afbeelding het is.</p>
+						<p class="description" style="margin-left:24px">Deel van de bestandsnaam of een class. Kijk in PageSpeed bij <em>Largest Contentful Paint element</em> welke afbeelding het is. Is de LCP een sectie met achtergrondafbeelding of een tekst, vul dan <code>geen</code> in en zet die achtergrond bij Preload &gt; Alleen op de homepage.</p>
 						<?php $checkbox( 'img_dims', 'Ontbrekende width/height aanvullen', 'Voor afbeeldingen zonder afmetingen (bijv. logo\'s in Max Mega Menu), tegen verspringen (CLS). Meet het bestand op de server. Standaard uit: loop na aanzetten de site na op vervormde afbeeldingen.' ); ?>
 					</td>
 				</tr>

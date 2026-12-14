@@ -54,9 +54,11 @@ add_action( 'wp_footer', function () {
 <script data-ftweb-nodelay id="ftsn-a11y">
 (function(){function run(){
 var L=[["a[href^='tel:']","Bellen"],["a[href^='mailto:']","E-mailen"],["a[href*='wa.me'],a[href*='whatsapp.com']","WhatsApp"],["a[href*='facebook.com']","Facebook"],["a[href*='instagram.com']","Instagram"],["a[href*='linkedin.com']","LinkedIn"],["a[href*='youtube.com']","YouTube"],["a[href='#'],button[class*='menu'],button[class*='toggle'],button[class*='hamburger']","Menu"]];
+L.unshift(["a[class*='arrow-prev'],a[class*='prev']:not([rel])","Vorige"],["a[class*='arrow-next'],a[class*='next']:not([rel])","Volgende"]);
 L.forEach(function(r){document.querySelectorAll(r[0]).forEach(function(a){
 if(a.textContent.trim()||a.getAttribute("aria-label")||a.getAttribute("title")||a.querySelector("img[alt]:not([alt=''])"))return;
 if(r[1]==="Menu"&&!a.querySelector("svg,i,span"))return;
+if(a.hasAttribute("aria-label"))return;
 a.setAttribute("aria-label",r[1]);});});}
 if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",run);}else{run();}})();
 </script>
