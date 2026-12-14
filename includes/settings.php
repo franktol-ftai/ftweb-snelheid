@@ -39,8 +39,11 @@ function ftsn_defaults() {
 	);
 }
 
-function ftsn_settings() {
+function ftsn_settings( $reset = false ) {
 	static $cache = null;
+	if ( $reset ) {
+		$cache = null;
+	}
 	if ( $cache === null ) {
 		$saved = get_option( 'ftsn_settings', null );
 		if ( $saved === null ) {

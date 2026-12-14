@@ -1,6 +1,10 @@
 # Changelog
 
-## Volgende versie
+## 1.3.0
+- **Automatisch instellen**: de plugin bekijkt de homepage en stelt zelf in: hero/LCP (afbeelding of CSS-achtergrond, met homepage-preload), scripts van derden om uit te stellen, icoon-CSS niet-blokkerend, ongebruikte genericons weg, dashicons, Gutenberg-blok-CSS. Draait vanzelf de eerste keer dat de instellingen geopend worden; daarna via de knop. Rapport bovenaan de instellingenpagina.
+- Houdt rekening met "Delay JavaScript" van WP Rocket / AccelerateWP (dan niet dubbel uitstellen).
+- Cookiebanners en toestemmingsscripts worden nooit uitgesteld, ook niet als een patroon toevallig matcht (CookieYes noemt `_GRECAPTCHA`).
+- Waarschuwing bij een grote of PNG hero-afbeelding.
 - Voorbeelden in de tekstvakken beginnen met "bijv.", zodat ze niet voor ingevulde waarden worden aangezien.
 
 ## 1.2.2

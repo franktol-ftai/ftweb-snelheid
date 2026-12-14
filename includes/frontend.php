@@ -281,6 +281,10 @@ function ftsn_lcp_process( $html ) {
  * type="ftweb/delay". Een klein script laat ze pas lopen bij de eerste
  * scroll, klik, toets of aanraking (of na de ingestelde seconden).
  */
+function ftsn_consent_regex() {
+	return '#(cookie-law-info|Cli_Data|cookieyes|\\bcky[-_]|complianz|cmplz|cookiebot|borlabs|iubenda|moove_gdpr|real-cookie-banner|cookie-notice|cn_args|gdpr-cookie|consent_mode|gtag\\(\\s*[\'"]consent[\'"]\\s*,\\s*[\'"]default)#i';
+}
+
 function ftsn_delay_process( $html ) {
 	$patterns = ftsn_lines( 'delay_patterns' );
 	if ( ! $patterns ) {
@@ -302,6 +306,11 @@ function ftsn_delay_process( $html ) {
 				}
 			}
 			if ( stripos( $attrs, 'data-ftweb-nodelay' ) !== false ) {
+				return $m[0];
+			}
+			// Cookiebanners en toestemmingsscripts nooit uitstellen, ook niet als
+			// een patroon toevallig matcht (CookieYes noemt bijv. _GRECAPTCHA).
+			if ( preg_match( ftsn_consent_regex(), $attrs . ' ' . substr( $code, 0, 2000 ) ) ) {
 				return $m[0];
 			}
 

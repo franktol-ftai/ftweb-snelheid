@@ -1,4 +1,4 @@
-FTWeb Snelheid 1.2.0
+FTWeb Snelheid 1.3.0
 ====================
 
 Eén plugin voor alle FTWeb-sites (Oxygen, Divi 4/5, Breakdance, Elementor,
@@ -48,7 +48,8 @@ Installatie per site
 2. Plugins > Nieuwe plugin > Plugin uploaden > ftweb-snelheid.zip > Activeren.
 3. SiteGround Speed Optimizer > Frontend: Web Fonts optimalisatie UIT, en bij
    "Vooraf laden van lettertypen" de gstatic-regels weghalen.
-4. Instellingen > FTWeb Snelheid nalopen en opslaan.
+4. Instellingen > FTWeb Snelheid openen: de plugin stelt zich de eerste keer
+   automatisch in (zie het rapport bovenaan). Daarna alleen nalopen.
 5. Homepage één keer openen, Cloudflare purgen.
 6. DevTools > Network, filter "fonts.g": moet leeg zijn.
 7. PageSpeed Insights mobiel, drie keer meten.

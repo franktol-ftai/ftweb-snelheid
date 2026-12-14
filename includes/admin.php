@@ -92,8 +92,14 @@ function ftsn_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$s   = ftsn_settings();
-	$env = ftsn_environment();
+	// Eerste keer openen: meteen automatisch instellen.
+	if ( get_option( 'ftsn_scan' ) === false ) {
+		ftsn_autoscan();
+		ftsn_settings( true );
+	}
+	$scan = get_option( 'ftsn_scan', array() );
+	$s    = ftsn_settings();
+	$env  = ftsn_environment();
 	$fc  = ftsn_fonts_count();
 
 	$checkbox = function ( $key, $label, $help = '' ) use ( $s ) {
@@ -119,6 +125,34 @@ function ftsn_admin_page() {
 	?>
 	<div class="wrap">
 		<h1>FTWeb Snelheid <span style="font-size:13px;color:#646970">versie <?php echo esc_html( FTSN_VERSION ); ?></span></h1>
+
+		<div style="background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;padding:12px 16px;margin:16px 0;max-width:1100px">
+			<h2 style="margin:0 0 6px">Automatisch instellen</h2>
+			<p style="margin:0 0 10px">De plugin bekijkt de homepage en stelt zelf in wat hieronder per site verschilt: de hero (LCP), scripts van derden, icoon-CSS, dashicons en blok-CSS. Daarna kun je alles nog met de hand aanpassen.</p>
+			<?php if ( ! empty( $scan['error'] ) ) : ?>
+				<p style="color:#b32d2e"><strong>Scan mislukt:</strong> <?php echo esc_html( $scan['error'] ); ?></p>
+			<?php elseif ( ! empty( $scan['lines'] ) ) : ?>
+				<ul style="margin:0 0 10px">
+				<?php
+				$icons = array( 'ok' => '&#10003;', 'info' => '&#8505;', 'warn' => '&#9888;' );
+				$color = array( 'ok' => '#00a32a', 'info' => '#2271b1', 'warn' => '#dba617' );
+				foreach ( $scan['lines'] as $l ) {
+					printf( '<li><span style="color:%s;font-weight:700;display:inline-block;width:18px">%s</span> %s</li>', esc_attr( $color[ $l[0] ] ), $icons[ $l[0] ], wp_kses_post( $l[1] ) ); // phpcs:ignore
+				}
+				?>
+				</ul>
+			<?php endif; ?>
+			<p style="margin:0">
+				<a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ftsn_autoscan' ), 'ftsn_autoscan' ) ); ?>"><?php echo empty( $scan['time'] ) ? 'Automatisch instellen' : 'Opnieuw automatisch instellen'; ?></a>
+				<?php if ( ! empty( $scan['time'] ) ) : ?>
+					<span class="description">Laatste scan: <?php echo esc_html( wp_date( 'j F Y, H:i', $scan['time'] ) ); ?>. Opnieuw doen na een nieuwe hero, een nieuwe plugin of een nieuw formulier.</span>
+				<?php endif; ?>
+			</p>
+		</div>
+
+		<?php if ( isset( $_GET['ftsn_msg'] ) && $_GET['ftsn_msg'] === 'scan' ) : // phpcs:ignore ?>
+			<div class="notice notice-success"><p>Automatisch ingesteld. Controleer de site even (formulier, menu, cookiebanner) en meet daarna opnieuw.</p></div>
+		<?php endif; ?>
 
 		<?php if ( isset( $_GET['ftsn_msg'] ) && $_GET['ftsn_msg'] === 'fonts' ) : // phpcs:ignore ?>
 			<div class="notice notice-success"><p>Lokale fonts gewist. Open de homepage één keer, dan worden ze opnieuw opgehaald.</p></div>
