@@ -339,8 +339,22 @@ function ftsn_autoscan() {
 		}
 	}
 
-	// 2. Scripts van derden.
-	if ( ftsn_scan_rocket_delay( ftsn_scan_fetch_cached_home() ) ) {
+	// 2. Wat doet een andere optimalisatieplugin (WP Rocket / AccelerateWP) in de echte pagina?
+	$live = ftsn_scan_fetch_cached_home();
+	if ( $live !== '' ) {
+		if ( strpos( $live, 'var(--wpr-bg-' ) !== false ) {
+			$lines[] = array( 'warn', '<strong>WP Rocket / AccelerateWP laadt achtergrondafbeeldingen lazy</strong>, ook de hero bovenaan. Dat vertraagt de LCP flink. Zet in die plugin <em>LazyLoad voor CSS-achtergronden</em> uit.' );
+		}
+		if ( preg_match( '#<script[^>]*rocketlazyloadscript[^>]*(cookie-law-info|cookieyes|complianz|cmplz|cookiebot|ftsn-a11y|Divi/js/scripts|et-core-common)#i', $live ) ) {
+			$lines[] = array( 'warn', '<strong>"Delay JavaScript" van WP Rocket / AccelerateWP stelt ook scripts uit die de pagina zelf nodig heeft</strong> (cookiebanner, Divi, toegankelijkheid). De pagina verspringt dan en de cookiebanner komt te laat. Zet <em>Delay JavaScript</em> daar uit; deze plugin stelt alleen scripts van derden uit.' );
+		}
+		if ( preg_match( '#id="wpr-usedcss"|data-wpr-usedcss|rocket-critical-css#i', $live ) ) {
+			$lines[] = array( 'info', '"Remove Unused CSS" van WP Rocket / AccelerateWP staat aan. Geeft dat verschuivingen of kale stukken pagina, zet het dan uit.' );
+		}
+	}
+
+	// 3. Scripts van derden.
+	if ( ftsn_scan_rocket_delay( $live ) && ! preg_match( '#<script[^>]*rocketlazyloadscript[^>]*(cookie-law-info|cookieyes|complianz|cmplz|cookiebot|Divi/js/scripts)#i', $live ) ) {
 		$s['delay'] = 0;
 		$lines[]    = array( 'info', '"Delay JavaScript" van WP Rocket / AccelerateWP staat aan; die doet het uitstellen. Scripts uitstellen in deze plugin blijft daarom uit.' );
 	} else {

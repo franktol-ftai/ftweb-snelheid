@@ -97,7 +97,7 @@ function measure(width,height){return new Promise(function(done){
  f.onload=function(){setTimeout(function(){try{
   var w=f.contentWindow,d=f.contentDocument,$=w.jQuery;
   var el=d.querySelector('#main-content [data-fix-page-container="on"]');
-  if(!el||!$){clearTimeout(timer);f.remove();return done(false);}
+  if(!el||!$){var delayed=!!d.querySelector('script[type="text/rocketlazyloadscript"]');clearTimeout(timer);f.remove();return done(delayed?'delayed':false);}
   var data=$(el).data('fix_page_container_style')||{};var orig=parseFloat(data.paddingTop||'0');
   var now=parseFloat(w.getComputedStyle(el).paddingTop);var parentW=el.parentElement.clientWidth||width;
   var cls=(el.className.match(/et_pb_[a-z_]+_\d+(_tb_[a-z]+)?/g)||[]).pop();
@@ -110,6 +110,7 @@ function measure(width,height){return new Promise(function(done){
 var box=document.getElementById('ftsn-divi-status');
 measure(1350,900).then(function(dk){return measure(375,812).then(function(mb){return [dk,mb];});}).then(function(r){
  var dk=r[0],mb=r[1];
+ if(dk==='delayed'||mb==='delayed'){box.className='notice notice-warning inline';box.innerHTML='<p>Divi-header kon niet gemeten worden: "Delay JavaScript" van WP Rocket / AccelerateWP houdt de scripts van Divi tegen. Zet dat daar uit en klik op Opnieuw automatisch instellen.</p>';return;}
  if(dk===null&&mb===null){box.className='notice notice-warning inline';box.innerHTML='<p>Divi-header meten lukte niet (pagina laadde niet in het meetvenster). Klik later op Opnieuw automatisch instellen.</p>';return;}
  var m=(dk&&dk.sel)?{sel:dk.sel,desktop:dk,mobile:(mb&&mb.sel===dk.sel)?mb:null}:((mb&&mb.sel)?{sel:mb.sel,desktop:null,mobile:mb}:null);
  var fd=new FormData();fd.append('action','ftsn_divi_measure');fd.append('_ajax_nonce',nonce);fd.append('m',JSON.stringify(m));

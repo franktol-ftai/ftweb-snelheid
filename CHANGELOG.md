@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+- Rapport waarschuwt als WP Rocket / AccelerateWP de hero-achtergrond lazy laadt, met "Delay JavaScript" ook cookiebanner en Divi uitstelt, of "Remove Unused CSS" gebruikt. Op debranderij.nl zakte de score daardoor van 85 naar 69.
+- Divi-meting meldt het als Delay JavaScript van WP Rocket / AccelerateWP de meting tegenhoudt.
+
 ## 1.4.0
 - **Divi-header verspringt niet meer**: bij een transparant, vast menu geeft Divi de eerste sectie pas via JavaScript extra ruimte, waardoor de hele pagina zakt (op debranderij.nl CLS 0,21). De instellingenpagina meet dat nu zelf op desktop- en mobiele breedte en zet het vast in CSS (alleen homepage).
 - **WebP**: Automatisch instellen zet alle jpg/png van de homepage om naar WebP (bestand.jpg.webp, origineel blijft staan) en bezoekers krijgen die, ook voor achtergronden in inline CSS.
