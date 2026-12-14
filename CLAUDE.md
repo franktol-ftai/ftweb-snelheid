@@ -16,3 +16,4 @@ WordPress-plugin van Frank (FT Webdiensten, ftweb.nl) voor PageSpeed 4x 100 op a
 - Site-specifieke dingen (kleuren, mobiele hero De Ganzerik) horen in losse site-plugins of "Extra CSS", niet in deze code.
 - Geen em-dashes in teksten.
 - Frank wil geen tussentijdse releases: ideeën bundelen, pas releasen als hij dat zegt.
+- Bij elke nieuwe release altijd meegeven: de directe link (`/releases/new?tag=vX.Y.Z&title=...`), de titel en de omschrijving in markdown met #-koppen, klaar om te plakken.
