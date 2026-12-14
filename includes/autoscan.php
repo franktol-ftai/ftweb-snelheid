@@ -413,9 +413,32 @@ function ftsn_autoscan() {
 		$lines[] = array( 'warn', 'De homepage heeft geen meta-description. Vul bij SEO een omschrijving in (max. 160 tekens).' );
 	}
 
-	// 6. Google Fonts die niet via een stylesheet lopen (bijv. reCAPTCHA) hoeven geen actie.
+	// 6. WebP: alle jpg/png van de homepage omzetten (bestand.jpg.webp ernaast).
+	if ( ftsn_webp_supported() ) {
+		list( $n, $kb0, $kb1 ) = ftsn_webp_convert_html( $html );
+		$s['webp'] = 1;
+		if ( $n > 0 ) {
+			$lines[] = array( 'ok', $n . ' afbeelding(en) van de homepage omgezet naar WebP: ' . $kb0 . ' KB wordt ' . $kb1 . ' KB. Het origineel blijft staan; bezoekers krijgen de WebP.' );
+			// De hero-waarschuwing over grootte vervalt als er een WebP is.
+			$lines = array_values( array_filter( $lines, function ( $l ) {
+				return strpos( $l[1], 'Als WebP van maximaal' ) === false;
+			} ) );
+		}
+	} else {
+		$lines[] = array( 'info', 'Deze server kan geen WebP maken (GD/Imagick zonder WebP). Zet afbeeldingen zelf om, of vraag de hoster WebP-ondersteuning aan te zetten.' );
+	}
+
+	// 7. Alt-teksten.
+	if ( preg_match_all( '#<img\b(?![^>]*\salt=)[^>]*>#i', $body, $noalt ) && count( $noalt[0] ) > 0 ) {
+		$s['alt_fill'] = 1;
+		$lines[]       = array( 'ok', count( $noalt[0] ) . ' afbeelding(en) zonder alt-tekst op de homepage; die krijgen de alt of titel uit de mediabibliotheek. Een echte beschrijving in de mediabibliotheek is nog beter.' );
+	}
+
+	// 8. Divi met transparant vast menu: header meten in de browser (instellingenpagina).
+	$divi_transparent = (bool) preg_match( '#<body[^>]*class=(["\'])[^"\']*\bet_transparent_nav\b#i', $html );
+
 	update_option( 'ftsn_settings', $s );
-	$report = array( 'time' => time(), 'error' => '', 'lines' => $lines );
+	$report = array( 'time' => time(), 'error' => '', 'lines' => $lines, 'divi_transparent' => $divi_transparent );
 	update_option( 'ftsn_scan', $report, false );
 	return $report;
 }

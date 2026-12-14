@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+- **Divi-header verspringt niet meer**: bij een transparant, vast menu geeft Divi de eerste sectie pas via JavaScript extra ruimte, waardoor de hele pagina zakt (op debranderij.nl CLS 0,21). De instellingenpagina meet dat nu zelf op desktop- en mobiele breedte en zet het vast in CSS (alleen homepage).
+- **WebP**: Automatisch instellen zet alle jpg/png van de homepage om naar WebP (bestand.jpg.webp, origineel blijft staan) en bezoekers krijgen die, ook voor achtergronden in inline CSS.
+- **Alt-teksten**: afbeeldingen zonder alt krijgen de alt of titel uit de mediabibliotheek, anders een leesbare bestandsnaam.
+
 ## 1.3.1
 - Automatisch instellen: "Delay JavaScript" van WP Rocket / AccelerateWP telt alleen als die ook echt scripts uitstelt in de pagina. Op debranderij.nl stond de optie aan zonder effect, waardoor reCAPTCHA niet werd uitgesteld.
 - Aria-labels worden ook na het laden van de pagina gezet: sliderpijlen van Divi ontstaan pas via JavaScript en kregen daardoor geen label.

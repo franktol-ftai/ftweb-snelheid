@@ -3,7 +3,7 @@
  * Plugin Name:       FTWeb Snelheid
  * Plugin URI:        https://ftweb.nl
  * Description:       Algemene PageSpeed-plugin voor alle FTWeb-sites: Google Fonts lokaal, WordPress-extra's uit, LCP-afbeelding voorrang, preloads, CSS niet-blokkerend, scripts van derden uitstellen en toegankelijkheidsfixes. Alles per site aan of uit te zetten onder Instellingen > FTWeb Snelheid.
- * Version:           1.3.1
+ * Version:           1.4.0
  * Author:            FT Webdiensten
  * Author URI:        https://ftweb.nl
  * License:           GPL-2.0-or-later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FTSN_VERSION', '1.3.1' );
+define( 'FTSN_VERSION', '1.4.0' );
 define( 'FTSN_FILE', __FILE__ );
 define( 'FTSN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -26,6 +26,8 @@ require_once FTSN_DIR . 'includes/cleanup.php';
 require_once FTSN_DIR . 'includes/frontend.php';
 require_once FTSN_DIR . 'includes/a11y.php';
 require_once FTSN_DIR . 'includes/seo.php';
+require_once FTSN_DIR . 'includes/images.php';
+require_once FTSN_DIR . 'includes/divi.php';
 require_once FTSN_DIR . 'includes/autoscan.php';
 require_once FTSN_DIR . 'includes/admin.php';
 
@@ -104,6 +106,12 @@ function ftsn_process_html( $html ) {
 	}
 	if ( ftsn_opt( 'jquery_wait' ) ) {
 		$html = ftsn_jquery_wait_process( $html );
+	}
+	if ( ftsn_opt( 'alt_fill' ) ) {
+		$html = ftsn_alt_process( $html );
+	}
+	if ( ftsn_opt( 'webp' ) ) {
+		$html = ftsn_webp_process( $html );
 	}
 	if ( ftsn_opt( 'img_dims' ) ) {
 		$html = ftsn_img_dims_process( $html );

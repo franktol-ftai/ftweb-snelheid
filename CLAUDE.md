@@ -9,6 +9,8 @@ WordPress-plugin van Frank (FT Webdiensten, ftweb.nl) voor PageSpeed 4x 100 op a
 - `includes/cleanup.php`: emoji, oEmbed, dashicons, head, jQuery Migrate, blok-CSS.
 - `includes/frontend.php`: preloads, CSS op handle, width/height, LCP, scripts uitstellen (`type="ftweb/delay"`).
 - `includes/autoscan.php`: Automatisch instellen. Haalt de homepage op met `?ftsn_scan=1` (dan geen eigen bewerkingen, en buiten de paginacache) en schrijft `ftsn_settings` + rapport in optie `ftsn_scan`.
+- `includes/images.php`: alt aanvullen en WebP (`bestand.jpg.webp` naast het origineel; vervanging in de HTML).
+- `includes/divi.php`: meting van de Divi-header (transparant vast menu) in onzichtbare iframes op de instellingenpagina; resultaat in `auto_css`, alleen op de homepage. Niet de queryvar `w` gebruiken (WordPress: week, 404).
 - `includes/a11y.php`, `includes/seo.php`, `includes/admin.php`.
 - Cookiebanners nooit uitstellen: `ftsn_consent_regex()` in frontend.php.
 

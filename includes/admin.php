@@ -142,6 +142,7 @@ function ftsn_admin_page() {
 				?>
 				</ul>
 			<?php endif; ?>
+			<?php if ( ftsn_divi_needs_measure() ) { ftsn_divi_measure_script(); } ?>
 			<p style="margin:0">
 				<a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=ftsn_autoscan' ), 'ftsn_autoscan' ) ); ?>"><?php echo empty( $scan['time'] ) ? 'Automatisch instellen' : 'Opnieuw automatisch instellen'; ?></a>
 				<?php if ( ! empty( $scan['time'] ) ) : ?>
@@ -201,6 +202,11 @@ function ftsn_admin_page() {
 						<?php $checkbox( 'lcp', 'Belangrijkste afbeelding voorrang geven', 'Haalt lazy load weg en zet fetchpriority="high". Zonder invulling hieronder: de eerste grote afbeelding op de pagina (logo\'s en iconen worden overgeslagen).' ); ?>
 						<p style="margin-left:24px">Herkennen aan (optioneel, komma-gescheiden): <input type="text" name="ftsn_settings[lcp_match]" value="<?php echo esc_attr( $s['lcp_match'] ); ?>" class="regular-text" placeholder="hero, header-foto.webp"></p>
 						<p class="description" style="margin-left:24px">Deel van de bestandsnaam of een class. Kijk in PageSpeed bij <em>Largest Contentful Paint element</em> welke afbeelding het is. Is de LCP een sectie met achtergrondafbeelding of een tekst, vul dan <code>geen</code> in en zet die achtergrond bij Preload &gt; Alleen op de homepage.</p>
+						<?php $checkbox( 'webp', 'WebP-versies gebruiken', 'Als er naast een jpg/png een .webp staat (wordt gemaakt bij Automatisch instellen), krijgen bezoekers die. Geldt voor afbeeldingen en achtergronden in de pagina.' ); ?>
+						<?php $checkbox( 'alt_fill', 'Ontbrekende alt-teksten aanvullen', 'Uit de mediabibliotheek (alt, anders titel, anders bestandsnaam). Een bewust lege alt van een decoratieve afbeelding blijft staan.' ); ?>
+						<?php if ( trim( (string) $s['auto_css'] ) !== '' ) : ?>
+							<p class="description" style="margin:6px 0 10px 0">Gemeten Divi-headerfix (alleen homepage): <code><?php echo esc_html( $s['auto_css'] ); ?></code></p>
+						<?php endif; ?>
 						<?php $checkbox( 'img_dims', 'Ontbrekende width/height aanvullen', 'Voor afbeeldingen zonder afmetingen (bijv. logo\'s in Max Mega Menu), tegen verspringen (CLS). Meet het bestand op de server. Standaard uit: loop na aanzetten de site na op vervormde afbeeldingen.' ); ?>
 					</td>
 				</tr>
