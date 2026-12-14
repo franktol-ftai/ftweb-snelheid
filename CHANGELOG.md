@@ -2,6 +2,9 @@
 
 ## 1.4.1
 - Rapport waarschuwt als WP Rocket / AccelerateWP de hero-achtergrond lazy laadt, met "Delay JavaScript" ook cookiebanner en Divi uitstelt, of "Remove Unused CSS" gebruikt. Op debranderij.nl zakte de score daardoor van 85 naar 69.
+- Divi-meting liep in 1.4.0 vast: een commentaar had de regel met de time-out uitgeschakeld (ReferenceError). Hersteld.
+- Divi-meting wacht tot het logo geladen is; anders werd de ruimte naast het logo te klein gemeten (115 i.p.v. 230 px).
+- Divi-meting wacht niet meer op het load-signaal van de pagina (reCAPTCHA hield dat tegen, de meting bleef hangen), maar kijkt zelf wanneer Divi klaar is.
 - Divi-meting meldt het als Delay JavaScript van WP Rocket / AccelerateWP de meting tegenhoudt.
 
 ## 1.4.0

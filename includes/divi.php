@@ -93,18 +93,36 @@ function ftsn_divi_measure_script() {
 var url=<?php echo wp_json_encode( $url ); ?>, nonce=<?php echo wp_json_encode( $nonce ); ?>, ajax=<?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
 function measure(width,height){return new Promise(function(done){
  var f=document.createElement('iframe');f.style.cssText='position:absolute;left:-9999px;top:0;width:'+width+'px;height:'+height+'px;max-width:none;min-width:'+width+'px;border:0;visibility:hidden';
- f.src=url+'&ftsn_w='+width; // niet 'w': dat is een WordPress-queryvar (week) en geeft een 404.var timer=setTimeout(function(){f.remove();done(null);},25000);
- f.onload=function(){setTimeout(function(){try{
-  var w=f.contentWindow,d=f.contentDocument,$=w.jQuery;
-  var el=d.querySelector('#main-content [data-fix-page-container="on"]');
-  if(!el||!$){var delayed=!!d.querySelector('script[type="text/rocketlazyloadscript"]');clearTimeout(timer);f.remove();return done(delayed?'delayed':false);}
-  var data=$(el).data('fix_page_container_style')||{};var orig=parseFloat(data.paddingTop||'0');
-  var now=parseFloat(w.getComputedStyle(el).paddingTop);var parentW=el.parentElement.clientWidth||width;
-  var cls=(el.className.match(/et_pb_[a-z_]+_\d+(_tb_[a-z]+)?/g)||[]).pop();
-  var nav=d.getElementById('et-top-navigation');var navpad=nav?parseFloat(w.getComputedStyle(nav).paddingLeft):0;
-  clearTimeout(timer);f.remove();
-  done({sel:cls?'.'+cls:'',pct:orig/parentW*100,add:Math.round(now-orig),navpad:Math.round(navpad)});
- }catch(e){clearTimeout(timer);f.remove();done(null);}},2500);};
+ // Niet 'w' als parameter: dat is een WordPress-queryvar (week) en geeft een 404.
+ f.src=url+'&ftsn_w='+width;
+ var timer=setTimeout(function(){f.remove();done(null);},30000);
+ // Niet wachten op 'load': een iframe in de pagina (bijv. reCAPTCHA) kan dat
+ // eindeloos tegenhouden. Elke 500 ms kijken of Divi de ruimte al heeft gezet.
+ var tries=0, iv=setInterval(function(){
+  tries++;
+  try{
+   var w=f.contentWindow,d=f.contentDocument;
+   if(!d||!w||!w.jQuery||d.readyState==='loading'){if(tries>50){clearInterval(iv);clearTimeout(timer);f.remove();done(null);}return;}
+   var $=w.jQuery,el=d.querySelector('#main-content [data-fix-page-container="on"]');
+   if(!el){
+    if(d.querySelector('script[type="text/rocketlazyloadscript"]')&&tries>6){clearInterval(iv);clearTimeout(timer);f.remove();return done('delayed');}
+    if(tries>16){clearInterval(iv);clearTimeout(timer);f.remove();return done(false);}
+    return;
+   }
+   // Wachten tot het logo geladen is: Divi zet de ruimte naast het logo pas daarna.
+   var logo=d.getElementById('logo');
+   if(logo&&!(logo.complete&&logo.naturalWidth>0)&&tries<40){return;}
+   if(!f._ready){f._ready=tries;}
+   if(tries<f._ready+4){return;} // Daarna nog 2 s voor Divi's tweede berekening.
+   clearInterval(iv);clearTimeout(timer);
+   var data=$(el).data('fix_page_container_style')||{};var orig=parseFloat(data.paddingTop||'0');
+   var now=parseFloat(w.getComputedStyle(el).paddingTop);var parentW=el.parentElement.clientWidth||width;
+   var cls=(el.className.match(/et_pb_[a-z_]+_\d+(_tb_[a-z]+)?/g)||[]).pop();
+   var nav=d.getElementById('et-top-navigation');var navpad=nav?parseFloat(w.getComputedStyle(nav).paddingLeft):0;
+   f.remove();
+   done({sel:cls?'.'+cls:'',pct:orig/parentW*100,add:Math.round(now-orig),navpad:Math.round(navpad)});
+  }catch(e){clearInterval(iv);clearTimeout(timer);f.remove();done(null);}
+ },500);
  document.body.appendChild(f);
 });}
 var box=document.getElementById('ftsn-divi-status');
