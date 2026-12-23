@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.4.3
-- **Divi-afbeeldingen met aparte tablet-/mobielfoto** ("multi view") worden een `<picture>`: de browser kiest meteen de juiste foto. Voorheen kwam op mobiel eerst de desktopfoto en wisselde Divi pas via JavaScript, wat de LCP vertraagde en de pagina liet verspringen (garageroest-deborst.nl: LCP 4,7 s, CLS 0,268).
+- **Divi-afbeeldingen met aparte tablet-/mobielfoto** ("multi view") worden een `<picture>`: de browser kiest meteen de juiste foto. Voorheen kwam op mobiel eerst de desktopfoto en wisselde Divi pas via JavaScript, wat de LCP vertraagde en de pagina liet verspringen (garageroest-deborst.nl: LCP 4,7 s, CLS 0,268). Afbeeldingen met een aparte hoverfoto blijven ongemoeid.
 - **Divi-headermeting** onthoudt per schermbreedte welk element Divi verschuift; op mobiel is dat soms de sectie in plaats van de header. Voorheen werd de mobiele meting dan weggegooid.
 
 ## 1.4.2

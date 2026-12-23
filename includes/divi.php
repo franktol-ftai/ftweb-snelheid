@@ -267,6 +267,11 @@ function ftsn_divi_multiview_process( $html ) {
 			if ( ! is_array( $v ) || empty( $v['desktop']['src'] ) ) {
 				return $tag;
 			}
+			// Een andere foto bij hover: dat wisselt Divi via de <img>; met <source>
+			// erboven zou de hoverfoto nooit meer verschijnen. Dan niets doen.
+			if ( ! empty( $v['hover']['src'] ) || ! empty( $v['desktop--hover']['src'] ) ) {
+				return $tag;
+			}
 			$sources = '';
 			foreach ( array( 'phone' => '(max-width:767px)', 'tablet' => '(max-width:980px)' ) as $view => $media ) {
 				if ( empty( $v[ $view ]['src'] ) || $v[ $view ]['src'] === $v['desktop']['src'] ) {
