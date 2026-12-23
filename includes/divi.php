@@ -64,19 +64,22 @@ add_action( 'wp_ajax_ftsn_measure', function () {
 	// Divi-header.
 	if ( ! empty( $scan['divi_transparent'] ) ) {
 		$css = '';
-		if ( is_array( $m ) && ! empty( $m['sel'] ) && preg_match( '#^\.[a-z0-9_\-]+$#i', $m['sel'] ) ) {
-			$sel = '#main-content ' . $m['sel'];
+		if ( is_array( $m ) && ( ! empty( $m['desktop']['sel'] ) || ! empty( $m['mobile']['sel'] ) ) ) {
+			// Divi verschuift op desktop en mobiel soms een ander element (header vs. sectie).
 			$d   = $m['desktop'] ?? null;
 			$p   = $m['mobile'] ?? null;
-			if ( is_array( $d ) && isset( $d['pct'], $d['add'] ) ) {
-				$css .= '@media (min-width:981px){' . $sel . '{padding-top:calc(' . round( (float) $d['pct'], 3 ) . '% + ' . (int) $d['add'] . 'px)!important}';
+			$ok  = function ( $x ) {
+				return is_array( $x ) && isset( $x['pct'], $x['add'] ) && ! empty( $x['sel'] ) && preg_match( '#^\.[a-z0-9_\-]+$#i', $x['sel'] );
+			};
+			if ( $ok( $d ) ) {
+				$css .= '@media (min-width:981px){#main-content ' . $d['sel'] . '{padding-top:calc(' . round( (float) $d['pct'], 3 ) . '% + ' . (int) $d['add'] . 'px)!important}';
 				if ( ! empty( $d['navpad'] ) ) {
 					$css .= '#et-top-navigation{padding-left:' . (int) $d['navpad'] . 'px!important}';
 				}
 				$css .= '}';
 			}
-			if ( is_array( $p ) && isset( $p['pct'], $p['add'] ) ) {
-				$css .= '@media (max-width:980px){' . $sel . '{padding-top:calc(' . round( (float) $p['pct'], 3 ) . '% + ' . (int) $p['add'] . 'px)!important}}';
+			if ( $ok( $p ) ) {
+				$css .= '@media (max-width:980px){#main-content ' . $p['sel'] . '{padding-top:calc(' . round( (float) $p['pct'], 3 ) . '% + ' . (int) $p['add'] . 'px)!important}}';
 			}
 			$lines[] = array( 'ok', 'Divi-header gemeten en vastgezet (desktop +' . (int) ( $d['add'] ?? 0 ) . ' px, mobiel +' . (int) ( $p['add'] ?? 0 ) . ' px): de pagina verspringt niet meer als het menu wordt opgebouwd.' );
 		} elseif ( $m === 'delayed' ) {
@@ -231,7 +234,7 @@ measure(1350,900,true).then(function(dk){return (divi?measure(375,812,false):Pro
  if(!r[0]){box.className='notice notice-warning inline';box.innerHTML='<p>Meten lukte niet (de pagina laadde niet in het meetvenster). Klik later op Opnieuw automatisch instellen.</p>';return;}
  var m=null;
  if(dk.header==='delayed'||mb.header==='delayed'){m='delayed';}
- else if(dk.header&&dk.header.sel){m={sel:dk.header.sel,desktop:dk.header,mobile:(mb.header&&mb.header.sel===dk.header.sel)?mb.header:null};}
+ else if((dk.header&&dk.header.sel)||(mb.header&&mb.header.sel)){m={desktop:(dk.header&&dk.header.sel)?dk.header:null,mobile:(mb.header&&mb.header.sel)?mb.header:null};}
  var fd=new FormData();fd.append('action','ftsn_measure');fd.append('_ajax_nonce',nonce);fd.append('m',JSON.stringify(m));fd.append('c',JSON.stringify(dk.contrast||[]));
  fetch(ajax,{method:'POST',body:fd,credentials:'same-origin'}).then(function(x){return x.json();}).then(function(j){
   box.className='notice notice-success inline';box.innerHTML='<p></p>';box.firstChild.textContent=(j&&j.data&&j.data.msg)||'Klaar.';
@@ -240,4 +243,50 @@ measure(1350,900,true).then(function(dk){return (divi?measure(375,812,false):Pro
 })();
 </script>
 	<?php
+}
+
+/**
+ * Divi "multi view"-afbeeldingen (aparte foto voor tablet/mobiel) als <picture>.
+ *
+ * Divi zet in de HTML de desktopfoto en wisselt die pas via JavaScript om naar
+ * de tablet- of mobielversie. Op mobiel laadt de hero dan laat (LCP) en
+ * verspringt de pagina als de andere verhouding binnenkomt (CLS). Met <source>
+ * per schermbreedte kiest de browser meteen de juiste foto; Divi's latere
+ * wissel op de <img> heeft dan geen effect meer.
+ */
+function ftsn_divi_multiview_process( $html ) {
+	if ( strpos( $html, 'data-et-multi-view' ) === false ) {
+		return $html;
+	}
+	return preg_replace_callback(
+		'#<img\b[^>]*\sdata-et-multi-view=(["\'])(.*?)\1[^>]*>#is',
+		function ( $m ) {
+			$tag  = $m[0];
+			$data = json_decode( html_entity_decode( $m[2], ENT_QUOTES ), true );
+			$v    = $data['schema']['attrs'] ?? null;
+			if ( ! is_array( $v ) || empty( $v['desktop']['src'] ) ) {
+				return $tag;
+			}
+			$sources = '';
+			foreach ( array( 'phone' => '(max-width:767px)', 'tablet' => '(max-width:980px)' ) as $view => $media ) {
+				if ( empty( $v[ $view ]['src'] ) || $v[ $view ]['src'] === $v['desktop']['src'] ) {
+					continue;
+				}
+				$a      = $v[ $view ];
+				$srcset = ! empty( $a['srcset'] ) ? $a['srcset'] : $a['src'];
+				$extra  = ! empty( $a['sizes'] ) ? ' sizes="' . esc_attr( $a['sizes'] ) . '"' : '';
+				$path   = ftsn_upload_path( $a['src'] );
+				$size   = $path && is_file( $path ) ? @getimagesize( $path ) : false; // phpcs:ignore
+				if ( $size && ! empty( $size[0] ) ) {
+					$extra .= ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"';
+				}
+				$sources .= '<source media="' . $media . '" srcset="' . esc_attr( $srcset ) . '"' . $extra . '>';
+			}
+			if ( $sources === '' ) {
+				return $tag;
+			}
+			return '<picture class="ftsn-multiview" style="display:contents">' . $sources . $tag . '</picture>';
+		},
+		$html
+	);
 }
