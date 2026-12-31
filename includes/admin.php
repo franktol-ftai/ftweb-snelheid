@@ -129,7 +129,33 @@ function ftsn_admin_page() {
 		<div style="background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;padding:12px 16px;margin:16px 0;max-width:1100px">
 			<h2 style="margin:0 0 6px">Automatisch instellen</h2>
 			<p style="margin:0 0 10px">De plugin bekijkt de homepage en stelt zelf in wat hieronder per site verschilt: de hero (LCP), scripts van derden, icoon-CSS, dashicons, blok-CSS, WebP en alt-teksten. Daarna meet hij in je browser de Divi-header en het contrast. Daarna kun je alles nog met de hand aanpassen.</p>
-			<?php if ( ! empty( $scan['error'] ) ) : ?>
+			<?php if ( ! empty( $scan['error'] ) && ! empty( $scan['browser'] ) ) : ?>
+				<p id="ftsn-browserscan" style="color:#2271b1"><strong>De server kon zijn eigen homepage niet ophalen</strong> (<?php echo esc_html( $scan['error'] ); ?>). Je browser haalt hem nu op en de scan gaat daarmee verder...</p>
+				<script>
+				(function(){
+					var el = document.getElementById('ftsn-browserscan');
+					var home = <?php echo wp_json_encode( home_url( '/' ) ); ?>;
+					function get(u){ return fetch(u, {credentials:'omit', cache:'no-store'}).then(function(r){ if(!r.ok){ throw new Error('HTTP ' + r.status); } return r.text(); }); }
+					function fail(m){ el.style.color = '#b32d2e'; el.innerHTML = '<strong>Scan mislukt:</strong> ook de browser kon de homepage niet ophalen (' + m + '). Probeer het later opnieuw.'; }
+					get(home + (home.indexOf('?') < 0 ? '?' : '&') + 'ftsn_scan=' + Date.now()).then(function(html){
+						return get(home).catch(function(){ return ''; }).then(function(live){
+							var fd = new FormData();
+							fd.append('action', 'ftsn_scan_html');
+							fd.append('_ajax_nonce', <?php echo wp_json_encode( wp_create_nonce( 'ftsn_scan_html' ) ); ?>);
+							fd.append('html', html);
+							fd.append('live', live);
+							return fetch(ajaxurl, {method:'POST', credentials:'same-origin', body:fd}).then(function(r){ return r.json(); });
+						});
+					}).then(function(res){
+						if (res && res.success) {
+							location.href = <?php echo wp_json_encode( admin_url( 'options-general.php?page=ftweb-snelheid&ftsn_msg=scan' ) ); ?>;
+						} else {
+							fail(res && res.data ? res.data : 'onbekende fout');
+						}
+					}).catch(function(e){ fail(e.message); });
+				})();
+				</script>
+			<?php elseif ( ! empty( $scan['error'] ) ) : ?>
 				<p style="color:#b32d2e"><strong>Scan mislukt:</strong> <?php echo esc_html( $scan['error'] ); ?></p>
 			<?php elseif ( ! empty( $scan['lines'] ) ) : ?>
 				<ul style="margin:0 0 10px">
@@ -151,7 +177,7 @@ function ftsn_admin_page() {
 			</p>
 		</div>
 
-		<?php if ( isset( $_GET['ftsn_msg'] ) && $_GET['ftsn_msg'] === 'scan' ) : // phpcs:ignore ?>
+		<?php if ( isset( $_GET['ftsn_msg'] ) && $_GET['ftsn_msg'] === 'scan' && empty( $scan['error'] ) ) : // phpcs:ignore ?>
 			<div class="notice notice-success"><p>Automatisch ingesteld. Controleer de site even (formulier, menu, cookiebanner) en meet daarna opnieuw.</p></div>
 		<?php endif; ?>
 
@@ -204,7 +230,7 @@ function ftsn_admin_page() {
 						<p class="description" style="margin-left:24px">Deel van de bestandsnaam of een class. Kijk in PageSpeed bij <em>Largest Contentful Paint element</em> welke afbeelding het is. Is de LCP een sectie met achtergrondafbeelding of een tekst, vul dan <code>geen</code> in en zet die achtergrond bij Preload &gt; Alleen op de homepage.</p>
 						<?php $checkbox( 'webp', 'WebP-versies gebruiken', 'Als er naast een jpg/png een .webp staat (wordt gemaakt bij Automatisch instellen), krijgen bezoekers die. Geldt voor afbeeldingen en achtergronden in de pagina.' ); ?>
 						<?php $checkbox( 'alt_fill', 'Ontbrekende alt-teksten aanvullen', 'Uit de mediabibliotheek (alt, anders titel, anders bestandsnaam). Een bewust lege alt van een decoratieve afbeelding blijft staan.' ); ?>
-						<?php $checkbox( 'divi_fixes', 'Divi: grotere tikvlakken voor sliderbolletjes', 'Zelfde bolletjes, met een onzichtbaar tikvlak van 25 px (Lighthouse: tikdoelen). Alleen op Divi-sites.' ); ?>
+						<?php $checkbox( 'divi_fixes', 'Divi: tikvlakken sliderbolletjes en eigen afbeeldingen per scherm', 'Sliderbolletjes krijgen een onzichtbaar tikvlak van 25 px (Lighthouse: tikdoelen). Afbeeldingen met een eigen tablet- of telefoonversie in Divi worden een &lt;picture&gt;, zodat de browser meteen de goede laadt (geen wissel met JavaScript, minder verspringen). Alleen op Divi-sites.' ); ?>
 						<?php foreach ( array( 'auto_css' => 'Gemeten Divi-headerfix (homepage)', 'auto_contrast' => 'Contrastcorrecties (homepage)', 'auto_global' => 'Contrastcorrecties (hele site)' ) as $k => $label ) : ?>
 							<?php if ( trim( (string) $s[ $k ] ) !== '' ) : ?>
 								<p class="description" style="margin:6px 0 10px 0"><?php echo esc_html( $label ); ?>: <code style="word-break:break-all"><?php echo esc_html( $s[ $k ] ); ?></code></p>

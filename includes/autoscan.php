@@ -51,14 +51,23 @@ function ftsn_scan_known_scripts() {
  * en buiten de paginacache (querystring).
  */
 function ftsn_scan_fetch( $url ) {
-	$res = wp_remote_get(
-		add_query_arg( 'ftsn_scan', time(), $url ),
-		array(
-			'timeout'    => 20,
-			'sslverify'  => false,
-			'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-		)
-	);
+	// Twee pogingen: een afgebroken verbinding (cURL 56, "unexpected eof") is vaak tijdelijk.
+	for ( $try = 1; $try <= 2; $try++ ) {
+		$res = wp_remote_get(
+			add_query_arg( 'ftsn_scan', time(), $url ),
+			array(
+				'timeout'    => 20,
+				'sslverify'  => false,
+				'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+			)
+		);
+		if ( ! is_wp_error( $res ) ) {
+			break;
+		}
+		if ( $try === 1 ) {
+			sleep( 1 );
+		}
+	}
 	if ( is_wp_error( $res ) ) {
 		return new WP_Error( 'ftsn_fetch', 'De homepage kon niet worden opgehaald: ' . $res->get_error_message() );
 	}
@@ -296,10 +305,13 @@ function ftsn_scan_relative( $url ) {
 /**
  * De scan zelf. Past de instellingen aan en bewaart een rapport.
  */
-function ftsn_autoscan() {
-	$html = ftsn_scan_fetch( home_url( '/' ) );
+function ftsn_autoscan( $html = null, $live = null ) {
+	if ( $html === null ) {
+		$html = ftsn_scan_fetch( home_url( '/' ) );
+	}
 	if ( is_wp_error( $html ) ) {
-		$report = array( 'time' => time(), 'error' => $html->get_error_message(), 'lines' => array() );
+		// De server kan zichzelf niet bereiken (loopback): de instellingenpagina laat de browser de HTML ophalen.
+		$report = array( 'time' => time(), 'error' => $html->get_error_message(), 'lines' => array(), 'browser' => 1 );
 		update_option( 'ftsn_scan', $report, false );
 		return $report;
 	}
@@ -340,7 +352,9 @@ function ftsn_autoscan() {
 	}
 
 	// 2. Wat doet een andere optimalisatieplugin (WP Rocket / AccelerateWP) in de echte pagina?
-	$live = ftsn_scan_fetch_cached_home();
+	if ( $live === null ) {
+		$live = ftsn_scan_fetch_cached_home();
+	}
 	if ( $live !== '' ) {
 		if ( strpos( $live, 'var(--wpr-bg-' ) !== false ) {
 			$lines[] = array( 'warn', '<strong>WP Rocket / AccelerateWP laadt achtergrondafbeeldingen lazy</strong>, ook de hero bovenaan. Dat vertraagt de LCP flink. Zet in die plugin <em>LazyLoad voor CSS-achtergronden</em> uit.' );
@@ -465,4 +479,27 @@ add_action( 'admin_post_ftsn_autoscan', function () {
 	ftsn_autoscan();
 	wp_safe_redirect( admin_url( 'options-general.php?page=ftweb-snelheid&ftsn_msg=scan' ) );
 	exit;
+} );
+
+/**
+ * Terugval als de server zijn eigen homepage niet kan ophalen: de browser haalt
+ * de HTML op (zelfde domein, zonder inlog) en stuurt die hierheen.
+ */
+add_action( 'wp_ajax_ftsn_scan_html', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( 'Geen toegang.', 403 );
+	}
+	check_ajax_referer( 'ftsn_scan_html' );
+	$html = isset( $_POST['html'] ) ? (string) wp_unslash( $_POST['html'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	$live = isset( $_POST['live'] ) ? (string) wp_unslash( $_POST['live'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	if ( stripos( $html, '<body' ) === false ) {
+		wp_send_json_error( 'De browser kreeg geen geldige homepage terug.' );
+	}
+	$report = ftsn_autoscan( $html, $live );
+	$report['via_browser'] = 1;
+	if ( empty( $report['error'] ) ) {
+		array_unshift( $report['lines'], array( 'info', 'De server kon zijn eigen homepage niet ophalen (loopback geblokkeerd of verbinding afgebroken). Daarom heeft je browser de homepage opgehaald; de scan is verder hetzelfde.' ) );
+	}
+	update_option( 'ftsn_scan', $report, false );
+	wp_send_json_success();
 } );

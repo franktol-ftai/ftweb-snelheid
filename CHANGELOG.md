@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4
+- **Automatisch instellen werkt ook als de server zichzelf niet kan bereiken.** Sommige servers breken het verzoek naar de eigen homepage af (bijvoorbeeld cURL 56 "unexpected eof" op bodyenhairshop.nl), of een beveiliging houdt het tegen. De plugin probeert het nu eerst twee keer; lukt het dan nog niet, dan haalt je browser de homepage op via de instellingenpagina en loopt de scan daarmee gewoon door.
+- Na een mislukte scan verschijnt niet meer de groene melding "Automatisch ingesteld".
+- Het label van **Divi-fixes** vermeldt nu ook dat Divi-afbeeldingen met een eigen tablet- of telefoonversie een `<picture>` worden.
+
 ## 1.4.3
 - **Divi-afbeeldingen met aparte tablet-/mobielfoto** ("multi view") worden een `<picture>`: de browser kiest meteen de juiste foto. Voorheen kwam op mobiel eerst de desktopfoto en wisselde Divi pas via JavaScript, wat de LCP vertraagde en de pagina liet verspringen (garageroest-deborst.nl: LCP 4,7 s, CLS 0,268). Afbeeldingen met een aparte hoverfoto blijven ongemoeid.
 - **Divi-headermeting** onthoudt per schermbreedte welk element Divi verschuift; op mobiel is dat soms de sectie in plaats van de header. Voorheen werd de mobiele meting dan weggegooid.
